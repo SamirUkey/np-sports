@@ -3,6 +3,7 @@ import { Mail, Phone, MapPin, Clock, CheckCircle } from 'lucide-react';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Section from '../components/Section';
+import emailjs from '@emailjs/browser';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -24,24 +25,40 @@ export default function Contact() {
   };
 
   const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  e.preventDefault();
+  setIsSubmitting(true);
 
-    await new Promise(resolve => setTimeout(resolve, 1000));
+  try {
+    await emailjs.send(
+      'service_tsbmher',
+      'template_z43gfol',
+      {
+        company_name: formData.name, // mapped
+        contact_person: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        message: formData.message,
+      },
+      'd9VMRn4w-44Ut9XVF'
+    );
 
     setIsSuccess(true);
+
     setFormData({
       name: '',
       email: '',
       phone: '',
-      message: ''
+      message: '',
     });
-    setIsSubmitting(false);
 
-    setTimeout(() => {
-      setIsSuccess(false);
-    }, 5000);
-  };
+  } catch (error) {
+    console.error('Email failed:', error);
+    alert('Failed to send message. Please try again.');
+  } finally {
+    setIsSubmitting(false);
+    setTimeout(() => setIsSuccess(false), 5000);
+  }
+};
 
   return (
     <>
